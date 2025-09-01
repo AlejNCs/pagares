@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cliente SOAP - Pagarés</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #ffe6f0;
+      padding: 20px;
+    }
+    h1, h2 {
+      color: #d63384;
+    }
+    input, button {
+      margin: 5px;
+      padding: 8px;
+      font-size: 16px;
+    }
+    button {
+      background-color: #ffb3cc;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #ff80aa;
+    }
+    .section {
+      margin-bottom: 20px;
+      padding: 10px;
+      background-color: #fff0f5;
+      border-radius: 10px;
+    }
+    pre {
+      background-color: #fff;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Gestión de Pagarés - Cliente SOAP</h1>
+
+  <div class="section">
+    <h2>Registrar Pagaré</h2>
+    <input type="number" id="monto" placeholder="Monto">
+    <input type="number" id="meses" placeholder="Meses">
+    <button onclick="registrarPagare()">Registrar</button>
+  </div>
+
+  <div class="section">
+    <h2>Consultar Pagaré</h2>
+    <input type="number" id="idConsulta" placeholder="ID del pagaré">
+    <button onclick="consultarPagare()">Consultar</button>
+    <button onclick="generarPDF()">Generar PDF</button>
+  </div>
+
+  <div class="section">
+    <h2>Modificar Pagaré</h2>
+    <input type="number" id="idModificar" placeholder="ID">
+    <input type="number" id="nuevoMonto" placeholder="Nuevo monto">
+    <input type="number" id="nuevosMeses" placeholder="Nuevos meses">
+    <input type="text" id="nuevoStatus" placeholder="Nuevo status">
+    <button onclick="modificarPagare()">Modificar</button>
+  </div>
+
+  <div class="section">
+    <h2>Borrar Pagaré</h2>
+    <input type="number" id="idBorrar" placeholder="ID del pagaré">
+    <button onclick="borrarPagare()">Borrar</button>
+  </div>
+
+  <h2>Resultado</h2>
+  <pre id="resultado">Esperando respuesta...</pre>
+
+  <script>
+    const url = "http://localhost:8080/ws/pagare";
+
+    function registrarPagare() {
+      const monto = document.getElementById('monto').value;
+      const meses = document.getElementById('meses').value;
+
+      const xml = `
+        <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                          xmlns:pag="http://soapservice.pagare.com/">
+          <soapenv:Header/>
+          <soapenv:Body>
+            <pag:registrarPagare>
+              <monto>${monto}</monto>
+              <meses>${meses}</meses>
+            </pag:registrarPagare>
+          </soapenv:Body>
+        </soapenv:Envelope>`;
+
+      enviarPeticion(xml);
+    }
+
+    function consultarPagare() {
+      const id = document.getElementById('idConsulta').value;
+
+      const xml = `
+        <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                          xmlns:pag="http://soapservice.pagare.com/">
+          <soapenv:Header/>
+          <soapenv:Body>
+            <pag:consultarStatus>
+              <id>${id}</id>
+            </pag:consultarStatus>
+          </soapenv:Body>
+        </soapenv:Envelope>`;
+
+      enviarPeticion(xml);
+    }
+
+    function modificarPagare() {
+      const id = document.getElementById('idModificar').value;
+      const monto = document.getElementById('nuevoMonto').value;
+      const meses = document.getElementById('nuevosMeses').value;
+      const status = document.getElementById('nuevoStatus').value;
+
+      const xml = `
+        <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                          xmlns:pag="http://soapservice.pagare.com/">
+          <soapenv:Header/>
+          <soapenv:Body>
+            <pag:modificarPagare>
+              <id>${id}</id>
+              <monto>${monto}</monto>
+              <meses>${meses}</meses>
+              <status>${status}</status>
+            </pag:modificarPagare>
+          </soapenv:Body>
+        </soapenv:Envelope>`;
+
+      enviarPeticion(xml);
+    }
+
+    function borrarPagare() {
+      const id = document.getElementById('idBorrar').value;
+
+      const xml = `
+        <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                          xmlns:pag="http://soapservice.pagare.com/">
+          <soapenv:Header/>
+          <soapenv:Body>
+            <pag:borrarPagare>
+              <id>${id}</id>
+            </pag:borrarPagare>
+          </soapenv:Body>
+        </soapenv:Envelope>`;
+
+      enviarPeticion(xml);
+    }
+
+    function generarPDF() {
+      const id = document.getElementById('idConsulta').value;
+      if (!id) {
+        alert("Primero ingresa el ID del pagaré");
+        return;
+      }
+      window.open(`http://localhost:8080/generar-pdf?id=${id}`, "_blank");
+    }
+
+    function enviarPeticion(xml) {
+      fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "text/xml",
+          "SOAPAction": ""
+        },
+        body: xml
+      })
+      .then(res => res.text())
+      .then(data => {
+        document.getElementById("resultado").textContent = formatXml(data);
+      })
+      .catch(err => {
+        document.getElementById("resultado").textContent = "Error: " + err;
+      });
+    }
+
+    function formatXml(xml) {
+      const formatted = xml.replace(/(>)(<)(\/*)/g, '$1\n$2$3');
+      return formatted;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+com\pagare\soapservice\SoapserviceApplication.class
+com\pagare\soapservice\PagareSoapService.class
+com\pagare\soapservice\PagareRepository.class
+com\pagare\soapservice\NumeroALetras.class
+com\pagare\soapservice\PagareSoapServiceInterface.class
+com\pagare\soapservice\PDFGenerator.class
+com\pagare\soapservice\PDFController.class
+com\pagare\soapservice\WebServiceConfig.class
+com\pagare\soapservice\Pagare.class
